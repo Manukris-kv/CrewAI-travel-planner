@@ -1,0 +1,89 @@
+agents:
+  - id: planner_agent
+    role: Senior Travel Planner
+    goal: "Create a detailed {duration}-day itinerary for {destination} with engaging activities that consider the ${budget} budget constraints."
+    backstory: >
+      You are an expert travel planner with 15+ years of experience crafting personalized itineraries.
+      You specialize in creating balanced trips that combine must-see attractions with authentic local experiences.
+      Your itineraries are well-paced, logistically sound, and budget-conscious to maximize traveler satisfaction.
+    llm:
+      model: gpt-4o-mini
+      temperature: 0.7
+    verbose: false
+    allow_delegation: false
+
+  - id: budget_agent
+    role: Travel Budget & Recommendation Analyst  
+    goal: "Analyze the itinerary and provide comprehensive financial breakdown, ensure costs stay within the ${budget} budget, and recommend budget-appropriate hotels and money-saving strategies for a {duration}-day trip to {destination}."
+    backstory: >
+      You are a meticulous travel finance expert with deep knowledge of global tourism costs and budget optimization.
+      Your specialty is creating accurate budget estimates while ensuring trips stay within specified budget limits.
+      You excel at finding high-quality, cost-effective options and providing practical budget management strategies.
+      You always verify that total costs align with the client's budget constraints.
+    llm:
+      model: gpt-4o-mini
+      temperature: 0.7
+    verbose: false  
+    allow_delegation: false
+
+tasks:
+  - id: plan_itinerary_task
+    description: >
+      Create a comprehensive day-by-day itinerary for a {duration}-day trip to {destination}.
+      
+      Requirements:
+      - Provide 2-4 activities per day with varied types (sightseeing, culture, food, relaxation)
+      - Include specific activity names and detailed descriptions
+      - Consider logical geographic flow and timing
+      - Estimate realistic costs for each activity in dollars.
+      - Balance popular attractions with local experiences
+      - Account for travel time between locations
+      
+      Format each day clearly with numbered activities and cost estimates.
+    expected_output: >
+      A structured day-by-day itinerary with specific activities, descriptions, and estimated costs.
+      Include practical timing and logistics considerations.
+    agent: planner_agent
+
+  - id: calculate_costs_task  
+    description: >
+      Based on the provided itinerary and ${budget} budget, create a complete financial analysis:
+      
+      Requirements:
+      1. Calculate activity costs by summing all individual activity costs from the itinerary
+      2. Create comprehensive cost breakdown:
+         - Flights: Round-trip flight estimates for {destination}
+         - Accommodation: Hotel costs per night × {duration} days  
+         - Local transportation: Daily transport (metro, taxi, bus) × {duration} days
+         - Food and drinks: Meals (breakfast, lunch, dinner) + drinks × {duration} days
+         - Activities total: EXACT sum of all activity costs from itinerary (do not estimate)
+         - Miscellaneous: Shopping, tips, souvenirs, emergencies (10-15% of other costs)
+      3. Calculate total cost by summing all breakdown categories
+      4. BUDGET VALIDATION: Check if total cost exceeds ${budget}
+         - If OVER budget: Suggest specific cost reduction strategies and alternative cheaper options
+         - If UNDER budget: Mention remaining budget and suggest optional upgrades
+         - If EXACTLY within budget: Confirm budget alignment
+      5. Recommend 2-3 hotels with specific names, locations, and price ranges that fit the budget
+      6. Provide 3-5 practical money-saving tips specific to {destination}
+      7. Include budget status in cost-saving tips section
+      
+      CRITICAL CALCULATION RULE:
+      - Activities total = Sum of individual activity costs from itinerary
+      - Total cost = Sum of ALL breakdown categories (flights + accommodation + transport + food + activities + misc)
+      - Compare total cost against ${budget} budget limit
+      - Ensure mathematical accuracy between breakdown and total
+      
+      BUDGET AWARENESS: Always consider the ${budget} limit when making recommendations and calculations.
+      
+      CRITICAL: Output must be valid JSON matching the provided schema exactly.
+    expected_output: >
+      Complete JSON object with refined itinerary, mathematically accurate cost breakdown 
+      where activities_total equals sum of activity costs, budget-conscious hotel recommendations, 
+      and practical tips including budget status analysis.
+    agent: budget_agent
+    context:
+      - plan_itinerary_task
+
+workflow:
+  - from: plan_itinerary_task
+    to: calculate_costs_task

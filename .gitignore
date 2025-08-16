@@ -28,11 +28,6 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# CrewAI configs and keys
-*.json
-*.yaml
-*.yml
-
 # Jupyter
 .ipynb_checkpoints/
 
