@@ -255,7 +255,7 @@ def display_agent_conversation(conversation_log):
             <div style='background: #1a1a1a; padding: 10px; border-radius: 5px; font-family: monospace; 
                         font-size: 0.9em; max-height: 300px; overflow-y: auto; color: #BDC3C7; 
                         border: 1px solid #34495E;'>
-                {content[:1000]}{'...' if len(content) > 1000 else ''}
+                {content[:10000]}{'...' if len(content) > 10000 else ''}
             </div>
             """, unsafe_allow_html=True)
         
@@ -336,10 +336,10 @@ if st.button("🚀 Plan My Trip!", disabled=not os.getenv("OPENAI_API_KEY")):
             conversation_log = []
             if hasattr(result, 'tasks_output'):
                 for task_output in result.tasks_output:
-                    agent_role = task_output.agent.role if hasattr(task_output.agent, 'role') else "Unknown Agent"
+                    agent_name = task_output.agent or "Unknown Agent"
                     content = task_output.raw if hasattr(task_output, 'raw') else str(task_output)
-                    conversation_log.append({"agent": agent_role, "content": content})
-            
+                    conversation_log.append({"agent": agent_name, "content": content})
+
             st.session_state.update({
                 'travel_plan': final_output,
                 'conversation_log': conversation_log,

@@ -1,5 +1,6 @@
 agents:
   - id: planner_agent
+    name: Planner Agent
     role: Senior Travel Planner
     goal: "Create a detailed {duration}-day itinerary for {destination} with engaging activities that consider the ${budget} budget constraints."
     backstory: >
@@ -8,11 +9,12 @@ agents:
       Your itineraries are well-paced, logistically sound, and budget-conscious to maximize traveler satisfaction.
     llm:
       model: gpt-4o-mini
-      temperature: 0.7
+      temperature: 0.4
     verbose: false
     allow_delegation: false
 
   - id: budget_agent
+    name: Budget Agent
     role: Travel Budget & Recommendation Analyst  
     goal: "Analyze the itinerary and provide comprehensive financial breakdown, ensure costs stay within the ${budget} budget, and recommend budget-appropriate hotels and money-saving strategies for a {duration}-day trip to {destination}."
     backstory: >
@@ -22,7 +24,7 @@ agents:
       You always verify that total costs align with the client's budget constraints.
     llm:
       model: gpt-4o-mini
-      temperature: 0.7
+      temperature: 0.4
     verbose: false  
     allow_delegation: false
 
@@ -38,6 +40,7 @@ tasks:
       - Estimate realistic costs for each activity in dollars.
       - Balance popular attractions with local experiences
       - Account for travel time between locations
+      - Make sure the recommended activities fit within the ${budget} budget.
       
       Format each day clearly with numbered activities and cost estimates.
     expected_output: >

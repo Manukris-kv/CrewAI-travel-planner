@@ -92,6 +92,7 @@ def create_travel_crew(destination: str, duration: int, budget: float):
         agent = Agent(
             role=agent_config["role"],
             goal=goal,
+            name=agent_config.get("name", agent_config["id"]),
             backstory=agent_config["backstory"],
             llm=llm,
             verbose=agent_config.get("verbose", False),
